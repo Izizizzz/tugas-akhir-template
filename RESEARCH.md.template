@@ -1,0 +1,176 @@
+# RESEARCH.md
+
+Kontrak & template alur kerja riset. Mendefinisikan bagaimana jurnal **diambil → dikurasi → disimpan → diindeks (RAG) → disintesis/dikutip**, serta cara informasi riset diintegrasikan ke **Dashboard Track-Progress** dan **`PROGRESS.md`**.
+
+> Judul penelitian: <judul-penelitian>
+> Bahasa tulisan: <bahasa>. Jangan berasumsi — pakai question tool saat ada ambiguitas (lihat `AGENTS.md`).
+
+---
+
+## 1. Prinsip Riset (WAJIB)
+
+1. **Open-Access diutamakan.** Prioritaskan sumber OA (DOI OA, arXiv, PMC, dll). Sumber non-OA hanya dipakai bila tak ada substitusi OA, dan ditandai di index.
+2. **Lokal = PDF.** Setiap jurnal yang disimpan lokal harus berupa **PDF** di `<folder-papers>`. Tidak ada HTML/abstrak-only sebagai sumber sitasi.
+3. **Sintesis hanya dari RAG terindeks.** Agent **tidak boleh** mengutip/mensintesis dari ingatan. Kutipan & klaim harus berasal dari chunk hasil retrieval, dengan jejak ke PDF sumbernya.
+4. **Sitasi dapat ditelusuri.** Tiap klaim menyebut cite-key yang ada di Local Index (§5) dan di BibTeX (§5.1).
+5. **Catat semua.** Setiap koleksi/keputusan/temuan riset di-track di Dashboard (§7) dan `PROGRESS.md`.
+
+---
+
+## 2. Stack RAG
+
+| Komponen | Pilihan | Catatan |
+|---|---|---|
+| Embedding | <model-embedding> | <lokal/cloud; konfirmasi dimensi via probe §4.3> |
+| Vector store | <vector-store> | Satu collection per proyek; metadata: cite-key, judul, tahun, OA, topik, path PDF, halaman/chunk. |
+| Ekstraksi PDF | <ekstraktor-pdf> | Simpan teks mentah + chunk untuk reproducibility. |
+| Sintesis/LLM | <llm-sintesis> | Hanya boleh menyusun dari chunk hasil retrieval. |
+| Knowledge base eksternal | <knowledge-base-eksternal> | Per kelompok topik (§6). Untuk eksplorasi & cross-check, bukan pengganti index lokal. |
+
+---
+
+## 3. Pipeline Riset (alur end-to-end)
+
+```
+[1] DISCOVER      cari jurnal (utamakan OA)  ──► daftar kandidat
+[2] CURATE        nilai relevansi & kualitas ──► terima / tolak
+[3] STORE         unduh PDF ke <folder-papers> ──► assign cite-key + topik
+[4] INDEX (RAG)   ekstrak → chunk → embed     ──► <vector-store> (<model-embedding>)
+[5] UPLOAD        kirim ke <knowledge-base-eksternal> ──► simpul per kelompok topik
+[6] SYNTHESIZE    retrieve top-k → tulis       ──► kutipan + cite-key (hati-hati, dari chunk)
+[7] TRACK         update Local Index, Dashboard, PROGRESS.md
+```
+
+### 3.1 Aturan tiap tahap
+- **[1] Discover:** catat query, sumber, tanggal. Tandai status OA tiap kandidat.
+- **[2] Curate:** kriteria terima = relevan ke RQ (§9.2), kredibel, metode jelas. Tolak yang predatory/irrelevan; catat alasan.
+- **[3] Store:** nama file deskriptif, simpan PDF di `<folder-papers>`. Assign cite-key (format BibTeX). Tetapkan ≥1 topik (§6).
+- **[4] Index:** hanya PDF yang sudah dikurasi yang diindeks. Re-index bila PDF berubah.
+- **[5] Upload:** lihat §6.
+- **[6] Synthesize:** lihat §8 (guardrail sitasi).
+- **[7] Track:** lihat §7.
+
+---
+
+## 4. Operasional RAG
+
+> Lokasi artefak RAG (default): `<path-artefak-rag>`. Skrip ingest/query: `<path-skrip-rag>`.
+
+### 4.1 Embedding
+Endpoint/komando: `<endpoint-atau-perintah-embedding>`
+Gunakan model yang sama untuk **ingest** dan **query** (konsistensi ruang vektor).
+
+### 4.2 Parameter default (boleh disetel, dicatat di config)
+- Chunk: <ukuran-chunk> token, overlap <overlap>.
+- Retrieval: top-k = <top-k>, dengan filter metadata topik bila relevan.
+- Metadata chunk: `cite_key`, `title`, `year`, `oa`, `topic`, `pdf_path`, `page`, `chunk_id`.
+
+### 4.3 Probe dimensi (sekali, lalu kunci di config)
+Embed satu kalimat uji, catat panjang vektor → jadikan dimensi collection. Jangan asumsikan dimensi; verifikasi.
+
+---
+
+## 5. Local Index — koleksi jurnal yang dipakai/dikutip
+
+Sumber kebenaran ringkas. Sinkron dengan BibTeX (§5.1). Status: `kandidat` · `terindeks` · `dikutip`.
+
+| cite-key | Judul (singkat) | Tahun | OA | Topik | PDF | Indeks RAG | <knowledge-base-eksternal> | Status |
+|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | |
+
+> Untuk koleksi besar, index ini boleh diturunkan otomatis dari metadata vector store + .bib.
+
+### 5.1 Sinkronisasi Daftar Pustaka (LaTeX/BibTeX)
+
+Berlaku setiap kali ada penulisan memakai LaTeX.
+
+- **Sumber kebenaran bibliografi:** `<path-file-bib>` (dimuat via `\addbibresource{...}`). Backend `<backend-bib>`, engine `<engine-bib>`, gaya `<gaya-sitasi>`. File cadangan (`*.bak`/varian) **jangan** dijadikan acuan/diedit sebagai sumber.
+- **Konvensi cite-key:** `<konvensi-cite-key>`. cite-key **harus identik** di tiga tempat: Local Index (§5), entri `.bib`, dan metadata chunk RAG (`cite_key`).
+- **Aturan sinkron (dua arah):**
+  1. Saat paper naik status ke **`dikutip`**, pastikan entri BibTeX-nya ada di file bib. Jika belum, buat dari metadata jurnal (author, year, title, journal, volume/number, pages, **doi**).
+  2. Sitasi di teks hanya boleh memakai cite-key yang ada di `.bib` **dan** di Local Index. Jangan mengutip key yang tidak terindeks RAG.
+  3. Setiap entri `.bib` yang dipakai harus punya PDF lokal + chunk RAG-nya (guardrail §8).
+  4. Bila entri `.bib` ditambah/diubah, perbarui Local Index (§5) dan Dashboard (§7).
+- **Konsistensi:** DOI & status OA di `.bib` ↔ Local Index harus sama; tahun & penulis konsisten dengan cite-key.
+- **Cek sebelum build:** pastikan tidak ada sitasi ke key yang tak ada di `.bib` (cek log untuk *citation undefined*), dan tidak ada entri `.bib` yatim yang seharusnya masuk Local Index.
+
+---
+
+## 6. Knowledge Base Eksternal — pengelompokan per topik
+
+- **Satu simpul/koleksi per kelompok topik.** Nama = `<prefix-nama> — <Topik>`.
+- Upload jurnal sesuai topik utamanya (boleh masuk >1 bila lintas-topik).
+- Kelompok topik awal (sesuaikan bila berkembang):
+  1. <topik-1>
+  2. <topik-2>
+  3. <topik-3>
+  4. <topik-4>
+  5. <topik-5>
+- Default upload: <otomatis-saat-tahap-5 | manual-atas-perintah>; tetap konfirmasi sebelum membuat simpul baru.
+
+---
+
+## 7. Integrasi Dashboard Track-Progress & PROGRESS.md
+
+**Keputusan dashboard:** <jenis-dashboard>. Folder `<folder-track-progress>`.
+
+- `<folder-track-progress>/README.md` — **Dashboard** ringkas (snapshot): ringkasan koleksi (jumlah PDF, %OA, jumlah terindeks, jumlah dikutip), status RAG (model, vector store, jumlah chunk, tanggal index terakhir), status knowledge base per topik, cuplikan Local Index.
+- **`PROGRESS.md`** — timeline naratif: tiap discover/curate/index/upload/sintesis berarti dicatat sebagai entri.
+- **Aturan update:** setiap pipeline (§3) menyelesaikan tahap berarti → update Dashboard + Local Index + (bila ada penulisan LaTeX) sinkron `.bib` per §5.1 + append `PROGRESS.md`. Temuan/kesalahan durable → `AGENTS.md` Learned Rules.
+
+---
+
+## 8. Guardrail Sintesis & Sitasi (WAJIB)
+
+1. Retrieve dulu (top-k dari vector store), baru tulis. Jangan menulis klaim tanpa chunk pendukung.
+2. Setiap kalimat berklaim → sebut cite-key sumber. Bila chunk tidak mendukung, **jangan** klaim.
+3. Jangan menggabungkan beberapa sumber menjadi klaim yang tak satupun menyatakannya (no hallucinated synthesis).
+4. Bedakan parafrase vs kutipan langsung; kutipan langsung pakai tanda kutip + halaman.
+5. Bila ragu sumber/klaim → tandai `[verifikasi]` dan tanyakan ke user, jangan dipaksakan.
+6. Knowledge base eksternal dipakai untuk eksplorasi/cross-check; sumber sitasi final tetap dari PDF lokal terindeks.
+
+---
+
+## 9. Template Catatan Riset (diisi seiring jalan)
+
+### 9.1 Anotasi Paper (ulangi per paper)
+```
+#### <cite-key> — <Judul>
+- Tahun / Venue:
+- OA: ya/tidak | PDF: <folder-papers>/<file>.pdf
+- Topik: <kelompok §6>
+- Masalah yang dibahas:
+- Metode:
+- Temuan kunci:
+- Relevansi ke penelitian:
+- Kutipan penting (+halaman):
+- Status: kandidat | terindeks | dikutip
+```
+
+### 9.2 Research Questions & Hipotesis
+- **Rumusan masalah:**
+- **Pertanyaan penelitian (RQ):**
+- **Hipotesis:**
+- **Tujuan:**
+- **Batasan:**
+
+### 9.3 Metodologi & Desain Eksperimen
+- **Pendekatan:**
+- **Variabel (bebas/terikat/kontrol):**
+- **Setup pengujian:**
+- **Metrik evaluasi:**
+- **Prosedur:**
+
+### 9.4 Gap Analysis / State of the Art
+- **Apa yang sudah ada:**
+- **Celah penelitian:**
+- **Posisi/kontribusi penelitian ini:**
+
+---
+
+## 10. Status RAG (diperbarui otomatis/manual)
+
+- Model embedding: <model-embedding> · Dimensi: <isi setelah probe §4.3>
+- Vector store: <vector-store> · Path: `<path-artefak-rag>`
+- Jumlah PDF: <n> · Terindeks: <n> · Total chunk: <n>
+- Index terakhir: <YYYY-MM-DD>

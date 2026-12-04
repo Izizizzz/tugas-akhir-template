@@ -1,0 +1,97 @@
+# Environment & Secrets (jangan pernah ikut commit)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+rag_env/
+
+# ChromaDB & RAG local indices (binary/generated)
+chroma_db/
+chroma.sqlite3
+*.pickle
+
+# Downloaded papers & discovery caches (copyrighted/large PDFs)
+non-Technical/papers/*.pdf
+non-Technical/papers/*_index.json
+non-Technical/papers/.pdf-head-cache.json
+non-Technical/papers/thesis_verification/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local AI agent/tool state (jaga agar tidak membocorkan path/konfig lokal)
+.claude/
+.omo/
+.openclaude/
+.opencode/
+.commandcode/
+.orchestry/
+.playwright-mcp/
+.codegraph
+
+# Word lock/recovery/backup files
+~$*.doc
+~$*.docx
+~WRL*.tmp
+*.wtest
+*.backup-*.docx
+
+# SSH keys & certificates
+*.pem
+id_ed25519
+id_ed25519.pub
+id_rsa
+id_rsa.pub
+
+# Archive & temporary scratch
+.archive/
+_arsip-docx-lama/
+_audit/
+_karantina-pdf/
+
+# Arduino / C++ build artifacts
+*.elf
+*.bin
+*.hex
+
+# LaTeX build artifacts (jika dipakai)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.bak
+*-SAVE-ERROR
+*.lamp
+
+# Revisi yang sudah selesai di-merge
+revisi/arsip/
+
+# Large media & presentations
+*.mp3
+*.wav
+*.m4a
+*.mp4
+01_seminar-hasil/*.pptx
+02_sidang-akhir/*.pptx

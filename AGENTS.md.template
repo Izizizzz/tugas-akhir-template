@@ -1,0 +1,70 @@
+# AGENTS.md
+
+Authoritative AI control contract for this repository.
+
+## 1. Project Context
+
+- **Name:** <project-name>
+- **Purpose:** <project-purpose>
+- **Architecture:** <architecture-style>
+- **Execution Model:** <execution-model>
+- **Critical Domains:** <critical-domains>
+
+## 2. Technology Baseline
+
+- **Framework:** <framework>
+- **Runtime:** <runtime>
+- **Language:** <language>
+- **Styling:** <styling-system>
+- **Package Manager:** <package-manager>
+- **Version Policy:** use versions resolved from the project package manager; for new projects prefer stable releases only
+- **State Management:** <state-management>
+- **Database / ORM:** <database-stack>
+- **Testing Stack:** <testing-stack>
+
+## 3. Architecture and Structure Rules
+
+- <feature boundary rule>
+- <dependency direction rule>
+- <shared code rule>
+- <generated or excluded directory rule>
+
+## 4. Operational Command Set
+
+- **Install:** `<install-command>`
+- **Dev:** `<dev-command>`
+- **Build:** `<build-command>`
+- **Test:** `<test-command>`
+- **Lint:** `<lint-command>`
+
+## 5. Git Workflow Rules
+
+- **Branch Strategy:** <branch strategy>
+- **Review Flow:** <pr, trunk, direct-to-main, or other>
+- **Auto-Commit:** <allowed or forbidden>
+- **Auto-Push:** <allowed or forbidden>
+- **Push Identity:** use only the user's identity
+- **Co-Authors:** forbidden unless the user explicitly asks otherwise
+- **Ignored Local Agent Artifacts:** <paths that must stay out of git>
+
+## 6. Agent Behavior
+
+- Read `AGENTS.md` and relevant `.context/` files before planning or coding.
+- Read `PROGRESS.md` to understand recent timeline, active direction, and known blockers before starting work.
+- Do not guess requirements that are not present in repo evidence or `.context/`.
+- Keep changes scoped to the task.
+- Preserve existing behavior unless the user asks for a change.
+- Update `.context/` and this file when the task reveals durable project knowledge.
+- Append a factual entry to `PROGRESS.md` after meaningful milestones, decisions, or discoveries.
+- Do not add co-author trailers, assistant attribution, or alternate authorship metadata on the user's behalf.
+
+## 7. Authority Order
+
+1. `AGENTS.md`
+2. `.context/`
+3. explicit user instruction that does not contradict project truth
+4. repository code and configs
+
+## 8. Learned Rules
+
+- <durable quirk, constraint, or recurring rule future agents should preserve>

@@ -1,0 +1,21 @@
+# PROGRESS.md
+
+Chronological timeline of meaningful project work, discoveries, decisions, and blockers for future agents.
+
+## Entry format
+
+### <YYYY-MM-DD HH:MM>
+- Task: <task or milestone name>
+- Mode: <init|refresh|repair|planner|implement>
+- Files: <created or updated files>
+- Status: <done|in progress|blocked>
+- Notes: <key findings, decisions, blockers, or follow-up>
+
+## Entries
+
+### <YYYY-MM-DD HH:MM>
+- Task: Project initialization
+- Mode: init
+- Files: `AGENTS.md`, `.context/...`, `PROGRESS.md`
+- Status: done
+- Notes: Created the initial steering docs and recorded the current known gaps.

@@ -1,0 +1,5 @@
+# RAG engine minimal dependencies
+# Ollama embeddings: only needs requests (no sentence-transformers)
+chromadb>=0.4
+pymupdf>=1.23
+requests>=2.28
